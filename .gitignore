@@ -1,0 +1,6 @@
+*.exe
+*.obj
+build/
+out.txt
+err.txt
+all.txt
