@@ -19,7 +19,7 @@ int main(void) {
 #ifdef __STDC_VERSION__
     printf("__STDC_VERSION__ = %ld\n", (long)__STDC_VERSION__);
 #else
-    printf("__STDC_VERSION__ is not defined\n");
+    printf("__STDC_VERSION__ is not defined (C90)\n");
 #endif
 
     DEBUG_LOG("debug mode enabled");
@@ -27,12 +27,33 @@ int main(void) {
     int CONCAT(var_, 1) = 42;
     printf("const=%zu define=%d | %s=%d\n",
            buffer_size, BUFFER_SIZE, STRINGIFY(var_1), var_1);
-
     printf("BAD_SQUARE(2 + 3)  = %d\n", BAD_SQUARE(2 + 3));
     printf("GOOD_SQUARE(2 + 3) = %d\n", GOOD_SQUARE(2 + 3));
 
-    int i = 3;
-    int g = GOOD_SQUARE(i++);
-    printf("GOOD_SQUARE(i++)   = %d, i after = %d\n", g, i);
+    /* 1. C99+: объявление счетчика внутри заголовка for (в C90 - ошибка) */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L
+    int sum = 0;
+    for (int k = 1; k <= 3; ++k) {
+        sum += k;
+    }
+    printf("C99 for-init sum = %d\n", sum);
+#endif
+
+    /* 2. C11+: проверка на этапе компиляции _Static_assert */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+    _Static_assert(sizeof(char) == 1, "char must be 1 byte");
+    printf("C11 _Static_assert passed\n");
+#endif
+
+    /* 3 и 4. C23+: двоичный литерал 0b... и вывод типа auto без указания int */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
+    int bin_val = 0b100110000;
+    auto inferred_val = 304;
+    printf("C23 binary=%d, auto inferred=%d\n", bin_val, inferred_val);
+#else
+    auto int old_auto_val = 304;
+    printf("Pre-C23 explicit auto int=%d\n", old_auto_val);
+#endif
+
     return 0;
 }
