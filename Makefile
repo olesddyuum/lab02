@@ -1,27 +1,39 @@
 CC = gcc
-CFLAGS = -Wall -Wextra
+CXX = g++
+CFLAGS = -Wall -Wextra -Wpedantic -std=c11 -O2
+CXXFLAGS = -Wall -Wextra -std=c++17 -O2
 
-.PHONY: all clean
+TARGET = vpd_lab2.exe
+OBJS = main.o device.o timer.o
+EXTRAS = types.exe arrays_exp.exe io_ops_reg.exe preproc_std.exe foreach.exe
 
-all: types.exe overflow.exe pointers.exe arrays.exe strings.exe timer_load.exe
+.PHONY: all clean run
+
+all: $(TARGET) $(EXTRAS)
+
+$(TARGET): $(OBJS)
+	$(CC) $^ -o $@
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
 types.exe: types.c
-	$(CC) $(CFLAGS) types.c -o types.exe
+	$(CC) $(CFLAGS) $< -o $@
 
-overflow.exe: overflow.c
-	$(CC) $(CFLAGS) overflow.c -o overflow.exe
+arrays_exp.exe: arrays_exp.c
+	$(CC) $(CFLAGS) $< -o $@
 
-pointers.exe: pointers.c
-	$(CC) $(CFLAGS) pointers.c -o pointers.exe
+io_ops_reg.exe: io_ops_reg.c
+	$(CC) -Wall -Wextra -std=c11 $< -o $@
 
-arrays.exe: arrays.c
-	$(CC) $(CFLAGS) arrays.c -o arrays.exe
+preproc_std.exe: preproc_std.c
+	$(CC) $(CFLAGS) -DDEBUG $< -o $@
 
-strings.exe: strings.c
-	$(CC) $(CFLAGS) strings.c -o strings.exe
+foreach.exe: foreach.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@
 
-timer_load.exe: timer_load.c
-	$(CC) $(CFLAGS) timer_load.c -o timer_load.exe
+run: $(TARGET)
+	./$(TARGET)
 
 clean:
-	-del /Q types.exe overflow.exe pointers.exe arrays.exe strings.exe timer_load.exe 2>nul
+	-del /Q *.o *.i *.s *.exe 2>nul
